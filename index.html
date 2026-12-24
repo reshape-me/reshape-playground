@@ -146,6 +146,42 @@
   .badge.blue { background:var(--accent-soft); color:var(--accent); }
   .badge.neutral { background:var(--surface-3); color:var(--muted); }
 
+  /* guided journey */
+  .journey-stepper { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; padding:12px 14px; background:var(--surface);
+    border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .step-chip { display:flex; align-items:center; gap:7px; padding:8px 8px; border-radius:9px; border:1px solid transparent;
+    background:transparent; color:var(--muted); cursor:pointer; font-size:11px; font-weight:700; text-align:left; justify-content:center; }
+  .step-chip:hover { background:var(--surface-2); border-color:var(--line); color:var(--ink); transform:none; }
+  .step-chip .n { width:21px; height:21px; flex:none; border-radius:50%; display:grid; place-items:center; font-size:10px;
+    background:var(--surface-3); color:var(--muted); }
+  .step-chip.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .step-chip.active .n { background:var(--accent); color:#fff; }
+  .step-chip.done .n { background:var(--good-soft); color:var(--good); }
+  .step-chip .txt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:760px) { .journey-stepper { grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; padding:8px; }
+    .step-chip { flex-direction:column; gap:3px; font-size:9px; padding:5px 2px; } }
+  .step-card { padding:20px 22px; }
+  .step-intro { display:flex; align-items:flex-start; gap:12px; margin-bottom:16px; }
+  .step-intro h2 { margin:0; font-size:17px; letter-spacing:-.02em; }
+  .step-intro p { margin:3px 0 0; font-size:12px; color:var(--muted); }
+  .journey-nav { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:18px;
+    padding-top:14px; border-top:1px solid var(--line); }
+  .journey-nav .progress-note { font-size:11px; color:var(--muted); }
+  .preset-grid { display:grid; grid-template-columns:1fr; gap:10px; }
+  .preset-card { display:flex; align-items:center; gap:12px; padding:13px 14px; border:1px solid var(--line);
+    border-radius:11px; background:var(--surface-2); cursor:pointer; text-align:left; width:100%; transition:all .15s; }
+  .preset-card:hover { border-color:var(--accent); background:var(--surface); transform:translateY(-1px); }
+  .preset-card.selected { border-color:var(--accent); background:var(--accent-soft); box-shadow:0 0 0 3px rgba(79,70,229,.10); }
+  .preset-card .icon { width:34px; height:34px; flex:none; border-radius:9px; display:grid; place-items:center; font-size:16px;
+    background:linear-gradient(135deg,var(--accent-soft),var(--surface-3)); color:var(--accent); }
+  .preset-card .title { font-size:13px; font-weight:700; }
+  .preset-card .blurb { font-size:11px; color:var(--muted); margin-top:2px; }
+  .preset-card .checkmark { margin-left:auto; font-size:15px; color:var(--accent); }
+  .guide-card { background:linear-gradient(135deg,var(--accent-soft),var(--surface)); border-color:var(--accent-soft); }
+  .guide-card .step-tag { font-size:10px; letter-spacing:.12em; text-transform:uppercase; font-weight:800; color:var(--accent); }
+  .guide-card .guide-title { font-size:14px; font-weight:700; margin-top:4px; }
+  .guide-card p { margin:6px 0 0; font-size:12px; color:var(--muted); }
+
   /* hero outcome */
   .hero { border:0; padding:0; overflow:hidden; position:relative; color:#fff;
     background:linear-gradient(120deg,#171a3d 0%,#2b2a6b 55%,#4338ca 100%);
@@ -311,23 +347,6 @@
     ]
   };
 
-  const tok2027test02 = {
-    shortName: 'TOK_2027_TEST_02_RIDE',
-    name: 'TOK 2027 Cycling Challenge (Outdoor + Indoor)',
-    startDate: '2026-12-10T00:00:00.000Z',
-    endDate: '2026-12-31T23:59:59.000Z',
-    privateChallenge: true,
-    scoreType: 'POINT',
-    hasSponsor: true, hasMerchandise: true, hasWinningPrize: true,
-    paid: true, entryFee: 1.0,
-    maxPointsPerDay: 254,
-    challengeDetailsForPoints: [
-      { sportId: 1, sportSequenceOrder: 1, challengeType: 'DISTANCE', minMetric: 0, maxMetric: 100000, baseScoreMetric: 1000, baseScore: 1, targetScoreMetric: 500000, targetScore: 100, bonusScores: [{ metric: 27000, score: 27 }] },
-      { sportId: 1, sportSequenceOrder: 2, challengeType: 'ELEVATION', minMetric: 0, maxMetric: 1000, baseScoreMetric: 10, baseScore: 1, targetScoreMetric: 5000, targetScore: 100, bonusScores: [{ metric: 270, score: 27 }] },
-      { sportId: 2, sportSequenceOrder: 3, challengeType: 'TIME', minMetric: 0, maxMetric: 6000, baseScoreMetric: 60, baseScore: 1, targetScoreMetric: 30000, targetScore: 100, bonusScores: [{ metric: 3600, score: 27 }] }
-    ]
-  };
-
   const tok2025 = {
     shortName: 'TOK_2025_10_01',
     name: 'TOK 11 Challenge',
@@ -362,10 +381,21 @@
   };
 
   const PRESETS = {
-    'tok_challenge_2027_dec_2026': { label: 'Dec 2026 Cycling (60/day cap)', config: dec2026 },
-    'tok_challenge_2027_cycling_outdoor_indoor_test_02': { label: 'Dec 2026 Cycling Test 02 (254/day cap)', config: tok2027test02 },
-    'tok_challenge_2025': { label: 'TOK 11 Challenge (multi-sport, milestones)', config: tok2025 },
-    '30_mins_a_day_sep_2025': { label: '30 Minutes A Day (GOAL)', config: thirtyMinsSep2025 }
+    'tok_challenge_2027_dec_2026': {
+      label: 'Dec 2026 Cycling (60/day cap)',
+      blurb: '12 days · cycling indoor + outdoor · Rs. 500 · 60 pts/day cap',
+      config: dec2026
+    },
+    'tok_challenge_2025': {
+      label: 'TOK 11 Challenge (multi-sport, milestones)',
+      blurb: '40 days · 9 sports · bonus tiers + milestone points',
+      config: tok2025
+    },
+    '30_mins_a_day_sep_2025': {
+      label: '30 Minutes A Day (GOAL)',
+      blurb: '30 days · all sports · cumulative 30 min/day goal',
+      config: thirtyMinsSep2025
+    }
   };
 
   function activity(sportType, trainer, timeMin, distanceKm, elevationM) {
@@ -669,7 +699,8 @@
     config: clone(E.PRESETS['tok_challenge_2027_dec_2026'].config),
     samples: defaultSamples(),
     finisher: 540,
-    theme: 'light'
+    theme: 'light',
+    step: 1
   };
 
   try {
@@ -792,54 +823,95 @@
     </div>`;
   }
 
+  const JOURNEY = [
+    { n: 1, label: 'Start', title: 'Choose a starting point',
+      desc: 'Pick a real challenge config to begin, or start from a blank slate. You can change anything in the next steps.' },
+    { n: 2, label: 'Basics', title: 'Name it & set the window',
+      desc: 'Identity, start/end dates, and optional branding. Everything on the right updates as you type.' },
+    { n: 3, label: 'Rules', title: 'Define how points are scored',
+      desc: 'Pick POINT or GOAL, then tune sports, metrics, base points, bonuses and milestones.' },
+    { n: 4, label: 'Entry & extras', title: 'Set fee, caps & extras',
+      desc: 'Entry fee, registration cap, daily point cap, plus sponsor, merchandise and prizes.' },
+    { n: 5, label: 'Test & export', title: 'Try sample rides & copy the JSON',
+      desc: 'Enter a few sample activities to see points, then copy the ready-to-POST challenge payload.' }
+  ];
+
   function renderEditor() {
     const c = state.config;
     const isGoal = c.scoreType === 'GOAL';
+    const step = Math.min(5, Math.max(1, Number(state.step) || 1));
     const prevOpen = document.querySelectorAll
       ? [...document.querySelectorAll('#editorPane details')].map(d => d.open) : [];
     const rulesHtml = isGoal
       ? renderRule(c.challengeDetailForGoal || blankConfig('GOAL').challengeDetailForGoal, 0, true)
       : (c.challengeDetailsForPoints || []).map((r, i) => renderRule(r, i, false)).join('');
-
+    const meta = JOURNEY[step - 1];
     const extras = [c.hasSponsor, c.hasMerchandise, c.hasWinningPrize].filter(Boolean).length;
-    $('editorPane').innerHTML = `
-      <div class="pane-head">Rule editor <span class="line"></span> ${esc(c.shortName || '')}</div>
 
-      <details class="card" open>
-        <summary><h2><span class="step-pill">1</span><span class="card-title">Identity &amp; window <span class="sub">name, dates, branding</span></span></h2></summary>
-        <div class="grid" style="margin-top:12px">
+    let body = '';
+    if (step === 1) {
+      const cards = Object.entries(E.PRESETS).map(([key, v], i) => `
+        <button class="preset-card${state.preset === key ? ' selected' : ''}" data-action="choose-preset" data-preset="${key}">
+          <span class="icon">${['🚴', '🏆', '⏱'][i]}</span>
+          <span><span class="title">${esc(v.label)}</span><span class="blurb">${esc(v.blurb)}</span></span>
+          ${state.preset === key ? '<span class="checkmark">✓</span>' : ''}
+        </button>`).join('');
+      body = `<div class="preset-grid">${cards}
+        <button class="preset-card${state.preset === 'blank-point' ? ' selected' : ''}" data-action="choose-preset" data-preset="blank-point">
+          <span class="icon">＋</span><span><span class="title">Blank POINT challenge</span><span class="blurb">Start with one simple time-based rule</span></span>
+          ${state.preset === 'blank-point' ? '<span class="checkmark">✓</span>' : ''}
+        </button>
+        <button class="preset-card${state.preset === 'blank-goal' ? ' selected' : ''}" data-action="choose-preset" data-preset="blank-goal">
+          <span class="icon">◎</span><span><span class="title">Blank GOAL challenge</span><span class="blurb">Cumulative progress toward a target</span></span>
+          ${state.preset === 'blank-goal' ? '<span class="checkmark">✓</span>' : ''}
+        </button>
+      </div>`;
+    } else if (step === 2) {
+      body = `<div class="grid">
           ${field('shortName <span class="hint">unique</span>', 'shortName', c.shortName)}
           ${field('name', 'name', c.name)}
           ${field('startDate', 'startDate', c.startDate, { hint: 'ISO UTC' })}
           ${field('endDate', 'endDate', c.endDate, { hint: 'ISO UTC' })}
-          ${field('description', 'description', c.description, { full: true, type: 'textarea', rows: 3, hint: 'samples store base64-encoded HTML' })}
-          ${field('logoUrl', 'logoUrl', c.logoUrl)}
-          ${field('bannerUrl', 'bannerUrl', c.bannerUrl)}
           ${check('privateChallenge', 'privateChallenge', c.privateChallenge)}
+          ${field('description', 'description', c.description, { full: true, type: 'textarea', rows: 3, hint: 'samples store base64-encoded HTML' })}
         </div>
-      </details>
-
-      <details class="card" open>
-        <summary><h2><span class="step-pill">2</span><span class="card-title">Money &amp; limits <span class="sub">fee, registration cap, daily cap</span></span></h2></summary>
-        <div class="grid" style="margin-top:12px">
+        <details class="card" style="box-shadow:none;margin-top:12px">
+          <summary><h2><span class="step-pill">＋</span><span class="card-title">Branding <span class="sub">optional logo &amp; banner URLs</span></span></h2></summary>
+          <div class="grid" style="margin-top:12px">
+            ${field('logoUrl', 'logoUrl', c.logoUrl)}
+            ${field('bannerUrl', 'bannerUrl', c.bannerUrl)}
+          </div>
+        </details>`;
+    } else if (step === 3) {
+      body = `<div class="row space" style="margin-bottom:10px">
+          <span class="hint">Scoring type — switch anytime in the header</span>
+          <span class="badge blue">${c.scoreType}</span>
+        </div>
+        <div class="hint" style="margin-bottom:12px">${isGoal
+          ? 'GOAL uses only the first rule, sums the best eligible activity per day capped at maxMetric, and reports % of targetScoreMetric.'
+          : 'Per day: best activity per (sport × metric); base = min(raw, maxMetric) / baseScoreMetric × baseScore when raw ≥ minMetric; plus one highest bonus hit; sum across rules; then daily cap. Milestones (targetScore) are added outside the cap.'}</div>
+        <div class="row space" style="margin-bottom:8px">
+          <b style="font-size:13px">${isGoal ? 'GOAL rule' : `${(c.challengeDetailsForPoints || []).length} scoring rules`}</b>
+          ${isGoal ? '' : '<button class="mini primary" data-action="add-rule">+ Add rule</button>'}
+        </div>
+        ${rulesHtml}`;
+    } else if (step === 4) {
+      body = `<div class="grid">
           ${field('entryFee', 'entryFee', c.entryFee, { type: 'number', hint: 'INR' })}
           ${field('maxRegistrations', 'maxRegistrations', c.maxRegistrations, { type: 'number', hint: 'blank = no cap, ≥ 1' })}
           ${field('maxPointsPerDay', 'maxPointsPerDay', c.maxPointsPerDay, { type: 'number', hint: 'blank = no cap' })}
           ${check('paid', 'paid', c.paid)}
           <div class="field full row" style="gap:6px">
-            <span class="hint">Quick cap:</span>
+            <span class="hint">Quick daily cap:</span>
             <button class="mini" data-action="set-cap" data-value="30">30/day</button>
             <button class="mini" data-action="set-cap" data-value="60">60/day</button>
             <button class="mini" data-action="set-cap" data-value="100">100/day</button>
             <button class="mini" data-action="set-cap" data-value="">No cap</button>
           </div>
         </div>
-        <div class="hint" style="margin-top:8px">Paid challenges require a captured payment; otherwise registration scores reset to 0. maxRegistrations is a hard block for new registrations.</div>
-      </details>
-
-      <details class="card">
-        <summary><h2><span class="step-pill">3</span><span class="card-title">Sponsor, merchandise &amp; prizes <span class="sub">${extras} enabled</span></span></h2></summary>
-        <div class="grid" style="margin-top:12px">
+        <div class="hint" style="margin:8px 0 16px">Paid challenges require a captured payment; otherwise registration scores reset to 0. maxRegistrations is a hard block for new registrations.</div>
+        <h3 style="margin-top:12px">Extras <span class="hint">${extras} enabled</span></h3>
+        <div class="grid">
           ${check('hasSponsor', 'hasSponsor', c.hasSponsor)}
           ${check('hasMerchandise', 'hasMerchandise', c.hasMerchandise)}
           ${check('hasWinningPrize', 'hasWinningPrize', c.hasWinningPrize)}
@@ -847,33 +919,44 @@
           ${c.hasSponsor ? field('sponsorBannerUrl', 'sponsorBannerUrl', c.sponsorBannerUrl) : ''}
           ${c.hasMerchandise ? field('merchandiseDescription', 'merchandiseDescription', c.merchandiseDescription, { full: true, type: 'textarea' }) : ''}
           ${c.hasWinningPrize ? field('winningPrizeDescription', 'winningPrizeDescription', c.winningPrizeDescription, { full: true, type: 'textarea' }) : ''}
+        </div>`;
+    } else {
+      body = `<div class="row space" style="margin-bottom:10px">
+          <span><b>Ready to review?</b> <span class="hint">Try a few sample rides on the right, then copy the API JSON.</span></span>
+          <button class="primary" data-action="copy-json">⧉ Copy JSON</button>
         </div>
-      </details>
+        <details class="card support" open>
+          <summary><h2>Backend support &amp; gotchas</h2></summary>
+          <ul>
+            <li><b>✓</b> <code>POINT</code> and <code>GOAL</code> score types; multiple sport × metric rules (<code>TIME</code>, <code>DISTANCE</code>, <code>ELEVATION</code>).</li>
+            <li><b>✓</b> Sports filtered by JSONPath on Strava <code>sport_type</code> / <code>trainer</code>; map new <code>sportId</code> values via <code>POST /v1/sports</code>.</li>
+            <li><b>✓</b> <code>minMetric</code>, <code>maxMetric</code>, <code>baseScoreMetric</code>, <code>baseScore</code>, <code>bonusScores[]</code>, <code>targetScoreMetric</code>, <code>targetScore</code>, <code>maxPointsPerDay</code>, <code>paid</code>, <code>entryFee</code>, <code>maxRegistrations</code>, sponsor / merch / prize fields.</li>
+            <li><b>⚠</b> Only the <b>highest</b> bonus threshold is awarded — additional bonus rows do not stack.</li>
+            <li><b>⚠</b> Below <code>minMetric</code> = 0 base points (a bonus threshold below minMetric can still fire).</li>
+            <li><b>⚠</b> Unique <code>(challenge_id, sport_id, challenge_type)</code> constraint in DB.</li>
+            <li><b>⚠</b> TIME in seconds, DISTANCE/ELEVATION in metres. Blank cap = no cap.</li>
+          </ul>
+        </details>`;
+    }
 
-      <div class="card">
-        <div class="row space" style="margin-bottom:8px">
-          <h2 style="margin:0"><span class="step-pill">4</span><span class="card-title">Scoring rules <span class="sub">${isGoal ? 'GOAL · single rule' : `POINT · ${(c.challengeDetailsForPoints || []).length} sport × metric rules`}</span></span></h2>
-          ${isGoal ? '' : '<button class="mini primary" data-action="add-rule">+ Add rule</button>'}
+    $('editorPane').innerHTML = `
+      <div class="journey-stepper">${JOURNEY.map(s => `
+        <button class="step-chip ${step === s.n ? 'active' : step > s.n ? 'done' : ''}" data-action="go-step" data-step="${s.n}">
+          <span class="n">${step > s.n ? '✓' : s.n}</span><span class="txt">${s.label}</span>
+        </button>`).join('')}</div>
+      <div class="card step-card" data-step="${step}">
+        <div class="step-intro"><span class="step-pill">${step}</span>
+          <div><h2>${esc(meta.title)}</h2><p>${esc(meta.desc)}</p></div>
         </div>
-        <div class="hint" style="margin-bottom:10px">${isGoal
-          ? 'GOAL uses only the first rule, sums the best eligible activity per day capped at maxMetric, and reports % of targetScoreMetric. baseScore, bonusScores and targetScore are ignored.'
-          : 'Per day: best activity per (sport × metric); base = min(raw, maxMetric) / baseScoreMetric × baseScore when raw ≥ minMetric; plus one highest bonus hit; sum across rules; then daily cap. Milestones (targetScore) added outside the cap.'}</div>
-        ${rulesHtml}
-      </div>
-
-      <details class="card support">
-        <summary><h2><span class="step-pill">?</span> Backend support &amp; gotchas</h2></summary>
-        <ul>
-          <li><b>✓</b> <code>POINT</code> and <code>GOAL</code> score types; multiple sport × metric rules (<code>TIME</code>, <code>DISTANCE</code>, <code>ELEVATION</code>).</li>
-          <li><b>✓</b> Sports filtered by JSONPath on Strava <code>sport_type</code> / <code>trainer</code>; add new sports via <code>POST /v1/sports</code> and map <code>sportId</code>.</li>
-          <li><b>✓</b> <code>minMetric</code>, <code>maxMetric</code>, <code>baseScoreMetric</code>, <code>baseScore</code>, <code>bonusScores[]</code>, <code>targetScoreMetric</code>, <code>targetScore</code>, <code>maxPointsPerDay</code>.</li>
-          <li><b>✓</b> <code>paid</code>, <code>entryFee</code>, <code>maxRegistrations</code>, sponsor / merchandise / winning prize fields.</li>
-          <li><b>⚠</b> Only the <b>highest</b> bonus threshold is awarded — additional bonus rows in TOK 2024/2025 configs do not stack.</li>
-          <li><b>⚠</b> Below <code>minMetric</code> = 0 base points (a bonus threshold below minMetric can still fire).</li>
-          <li><b>⚠</b> Unique <code>(challenge_id, sport_id, challenge_type)</code> constraint in DB.</li>
-          <li><b>⚠</b> TIME values are integer seconds; DISTANCE and ELEVATION are metres. <code>maxPointsPerDay</code> and <code>maxRegistrations</code> blank = no cap.</li>
-        </ul>
-      </details>`;
+        ${body}
+        <div class="journey-nav">
+          <button data-action="prev-step" ${step === 1 ? 'disabled style="opacity:.4;cursor:default"' : ''}>← Back</button>
+          <span class="progress-note">Step ${step} of 5</span>
+          ${step < 5
+            ? '<button class="primary" data-action="next-step">Next →</button>'
+            : '<button class="primary" data-action="copy-json">⧉ Copy JSON</button>'}
+        </div>
+      </div>`;
 
     if (document.querySelectorAll) {
       document.querySelectorAll('#editorPane details').forEach((d, i) => {
@@ -996,29 +1079,23 @@
       : (windowMax ? Math.min(100, (scored.dayTotal / windowMax) * 100) : 0);
     const heroCapped = !isGoal && hasCap && scored.days.some(d => d.capApplied);
 
-    $('resultsPane').innerHTML = `
-      <div class="pane-head">Live outcome <span class="line"></span> updates as you type</div>
+    const step = Math.min(5, Math.max(1, Number(state.step) || 1));
+    const showEconomics = step >= 2;
+    const showQuick = step >= 3;
+    const showSamples = step >= 5;
+    const showJson = step >= 4;
 
-      <div class="card hero">
-        <div class="hero-inner">
-          <div>
-            <div class="hero-eyebrow">${isGoal ? 'Goal completion' : 'Entered sample points'}</div>
-            <div class="hero-name">${esc(c.name || 'Untitled challenge')}</div>
-            <div class="hero-score">${scored.total}<small>${isGoal ? '% of goal' : 'pts'}</small></div>
-            <div class="hero-foot">${scored.days.length} sample day${scored.days.length === 1 ? '' : 's'} · ${c.scoreType} scoring${!isGoal && scored.milestonePoints ? ` · +${scored.milestonePoints} milestone pts` : ''}</div>
-          </div>
-          <div class="hero-meta">
-            <div class="lbl"><span>${isGoal ? 'Progress to target' : 'Share of window max'}</span><span>${E.round(heroPct)}%</span></div>
-            <div class="cap-meter ${heroCapped ? 'capped' : ''}"><div style="width:${heroPct}%"></div></div>
-            <div class="hero-kpis">
-              <div class="hero-kpi"><div class="k">${isGoal ? 'Actual' : 'Day points'}</div><div class="v">${isGoal ? scored.goalActual : scored.dayTotal}</div></div>
-              <div class="hero-kpi"><div class="k">${isGoal ? 'Target' : 'Milestones'}</div><div class="v">${isGoal ? scored.goalTarget : scored.milestonePoints}</div></div>
-              <div class="hero-kpi"><div class="k">${isGoal ? 'Status' : 'Window max'}</div><div class="v" style="font-size:13px">${isGoal ? (scored.goalPercent >= 100 ? 'Done' : 'Active') : (windowMax === null ? 'No cap' : windowMax)}</div></div>
-            </div>
-          </div>
+    const guideHtml = step === 1 ? `
+      <div class="card guide-card">
+        <div class="step-tag">Your live preview</div>
+        <div class="guide-title">Watch points update as you build</div>
+        <p>We'll reveal the tester and API JSON when you need them — no wall of numbers up front.</p>
+        <div class="row" style="margin-top:12px">
+          <button class="mini primary" data-action="go-step" data-step="5">Skip to sample tester →</button>
         </div>
-      </div>
+      </div>` : '';
 
+    const economicsHtml = showEconomics ? `
       <div class="card">
         <h2>Window &amp; economics</h2>
         <div class="stats">
@@ -1034,8 +1111,9 @@
           <button class="mini" data-action="set-finisher" data-value="${windowMax || 720}">${windowMax || 720} (max)</button>
           <span class="hint" id="finisherHint">${hasCap && finisher > 0 && days > 0 ? `= <b>${finisherDays}</b> capped days out of ${days} (${Math.round(finisher / windowMax * 100)}% of max)` : (hasCap ? '' : 'set a daily cap to check')}</span>
         </div>`}
-      </div>
+      </div>` : '';
 
+    const quickHtml = showQuick ? `
       <div class="card">
         <h2>Quick examples <span class="badge neutral">live</span></h2>
         <div class="hint" style="margin-bottom:8px">${isGoal ? 'Single-activity % of goal target.' : 'Cycling archetypes, recomputed whenever a rule changes.'}</div>
@@ -1044,8 +1122,9 @@
           ${quickRows}
         </table></div>
         ${isGoal ? '' : '<div class="legend"><span class="t">Time</span><span class="d">Distance</span><span class="e">Elevation</span></div>'}
-      </div>
+      </div>` : '';
 
+    const samplesHtml = showSamples ? `
       <div class="card">
         <div class="row space" style="margin-bottom:8px">
           <h2 style="margin:0">Try your own samples</h2>
@@ -1069,14 +1148,40 @@
         </div>
         ${barChartHtml}
         <div style="margin-top:12px">${totalsHtml}${milestonesHtml}</div>
-      </div>
+      </div>` : '';
 
+    const jsonHtml = showJson ? `
       <div class="card">
         <div class="row space"><h2 style="margin:0">API JSON <span class="hint">POST /v1/challenges</span></h2>
           <button class="primary" data-action="copy-json">⧉ Copy JSON</button></div>
         ${validationHtml}
         <pre id="jsonOut">${esc(JSON.stringify(json, null, 2))}</pre>
-      </div>`;
+      </div>` : '';
+
+    $('resultsPane').innerHTML = `
+      <div class="pane-head">Live outcome <span class="line"></span> updates as you type</div>
+
+      <div class="card hero">
+        <div class="hero-inner">
+          <div>
+            <div class="hero-eyebrow">${isGoal ? 'Goal completion' : 'Entered sample points'}</div>
+            <div class="hero-name">${esc(c.name || 'Untitled challenge')}</div>
+            <div class="hero-score">${scored.total}<small>${isGoal ? '% of goal' : 'pts'}</small></div>
+            <div class="hero-foot">${scored.days.length} sample day${scored.days.length === 1 ? '' : 's'} · ${c.scoreType} scoring${!isGoal && scored.milestonePoints ? ` · +${scored.milestonePoints} milestone pts` : ''}</div>
+          </div>
+          <div class="hero-meta">
+            <div class="lbl"><span>${isGoal ? 'Progress to target' : 'Share of window max'}</span><span>${E.round(heroPct)}%</span></div>
+            <div class="cap-meter ${heroCapped ? 'capped' : ''}"><div style="width:${heroPct}%"></div></div>
+            <div class="hero-kpis">
+              <div class="hero-kpi"><div class="k">${isGoal ? 'Actual' : 'Day points'}</div><div class="v">${isGoal ? scored.goalActual : scored.dayTotal}</div></div>
+              <div class="hero-kpi"><div class="k">${isGoal ? 'Target' : 'Milestones'}</div><div class="v">${isGoal ? scored.goalTarget : scored.milestonePoints}</div></div>
+              <div class="hero-kpi"><div class="k">${isGoal ? 'Status' : 'Window max'}</div><div class="v" style="font-size:13px">${isGoal ? (scored.goalPercent >= 100 ? 'Done' : 'Active') : (windowMax === null ? 'No cap' : windowMax)}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      ${guideHtml}${economicsHtml}${quickHtml}${samplesHtml}${jsonHtml}`;
   }
 
   function setTopLevel(path, value) {
@@ -1130,7 +1235,30 @@
     const a = btn.dataset.action;
     const rules = state.config.challengeDetailsForPoints || [];
     const i = Number(btn.dataset.rule);
-    if (a === 'add-rule') {
+    if (a === 'next-step' || a === 'prev-step' || a === 'go-step') {
+      state.step = a === 'next-step' ? Math.min(5, (Number(state.step) || 1) + 1)
+        : a === 'prev-step' ? Math.max(1, (Number(state.step) || 1) - 1)
+        : Math.min(5, Math.max(1, Number(btn.dataset.step) || 1));
+      save();
+      renderEditor();
+      renderResults();
+      return;
+    } else if (a === 'choose-preset') {
+      const key = btn.dataset.preset;
+      state.preset = key;
+      state.config = key.startsWith('blank-') ? blankConfig(key === 'blank-goal' ? 'GOAL' : 'POINT') : clone(E.PRESETS[key].config);
+      save();
+      renderHeader();
+      renderEditor();
+      renderResults();
+      return;
+    } else if (a === 'copy-json') {
+      const text = $('jsonOut').textContent;
+      const done = () => { btn.textContent = '✓ Copied'; showToast('Challenge JSON copied to clipboard'); setTimeout(() => { btn.textContent = '⧉ Copy JSON'; }, 1400); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(done);
+      else done();
+      return;
+    } else if (a === 'add-rule') {
       const maxOrder = rules.reduce((m, r) => Math.max(m, Number(r.sportSequenceOrder) || 0), 0);
       rules.push({ sportId: 1, sportSequenceOrder: maxOrder + 1, challengeType: 'DISTANCE', minMetric: 1000, maxMetric: 20000, baseScoreMetric: 1000, baseScore: 1, targetScoreMetric: 0, targetScore: 0, bonusScores: [] });
       state.config.challengeDetailsForPoints = rules;
@@ -1203,6 +1331,13 @@
     const btn = e.target.closest('button[data-action]');
     if (!btn) return;
     const a = btn.dataset.action;
+    if (a === 'go-step') {
+      state.step = Math.min(5, Math.max(1, Number(btn.dataset.step) || 1));
+      save();
+      renderEditor();
+      renderResults();
+      return;
+    }
     const quickPresets = {
       cycling: { sport: 'Ride', trainer: false, timeMin: 30, distanceKm: 10, elevationM: 0 },
       'cycling-long': { sport: 'Ride', trainer: true, timeMin: 45, distanceKm: 20, elevationM: 0 },
@@ -1246,6 +1381,7 @@
     state.samples = defaultSamples();
     state.finisher = 540;
     save();
+    renderHeader();
     renderEditor();
     renderResults();
   });
