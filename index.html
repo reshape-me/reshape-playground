@@ -270,7 +270,6 @@
     </div>
   </div>
   <div class="tools">
-    <div class="segmented" id="scoreTypeSwitch"></div>
     <button id="resetBtn" title="Restore selected preset">↺ Reset</button>
     <button id="themeToggle" title="Switch light / dark theme">☾ Dark</button>
   </div>
@@ -748,8 +747,6 @@
   }
 
   function renderHeader() {
-    $('scoreTypeSwitch').innerHTML = ['POINT', 'GOAL'].map(t =>
-      `<button data-score-type="${t}" class="${state.config.scoreType === t ? 'primary' : ''}">${t}</button>`).join('');
     $('headerTitle').innerHTML = `<span class="live-dot"></span><strong>Rules playground</strong> · ${esc(state.config.scoreType)} · ${(state.config.challengeDetailsForPoints || (state.config.challengeDetailForGoal ? [1] : [])).length || 0} rule(s)`;
     $('themeToggle').innerHTML = state.theme === 'dark' ? '☀ Light' : '☾ Dark';
     if (document.body && document.body.classList) document.body.classList.toggle('dark', state.theme === 'dark');
@@ -856,7 +853,7 @@
       <div class="hint" style="margin-top:10px">Rules-only playground. Basics, fee, caps and extras will be configured on the dedicated challenge screen.</div>`;
     } else if (step === 2) {
       body = `<div class="row space" style="margin-bottom:10px">
-          <span class="hint">Scoring type — switch anytime in the header</span>
+          <span class="hint">Scoring type comes from the starting point</span>
           <span class="badge blue">${c.scoreType}</span>
         </div>
         <div class="hint" style="margin-bottom:12px">${isGoal
@@ -1303,16 +1300,6 @@
     state.config = key.startsWith('blank-') ? blankConfig(key === 'blank-goal' ? 'GOAL' : 'POINT') : clone(E.PRESETS[key].config);
     state.samples = defaultSamples();
     state.finisher = 540;
-    save();
-    renderHeader();
-    renderEditor();
-    renderResults();
-  });
-
-  $('scoreTypeSwitch').addEventListener('click', e => {
-    const btn = e.target.closest('button[data-score-type]');
-    if (!btn) return;
-    setTopLevel('scoreType', btn.dataset.scoreType);
     save();
     renderHeader();
     renderEditor();
