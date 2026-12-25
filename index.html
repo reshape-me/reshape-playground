@@ -446,8 +446,8 @@
     const c = config;
     const isGoal = c.scoreType === 'GOAL';
     const rules = isGoal
-      ? { challengeDetailForGoal: JSON.parse(JSON.stringify(c.challengeDetailForGoal || blankConfig('GOAL').challengeDetailForGoal)) }
-      : { challengeDetailsForPoints: JSON.parse(JSON.stringify(c.challengeDetailsForPoints || [])) };
+      ? (() => { const g = JSON.parse(JSON.stringify(c.challengeDetailForGoal || blankConfig('GOAL').challengeDetailForGoal)); delete g.sportExpression; return { challengeDetailForGoal: g }; })()
+      : { challengeDetailsForPoints: JSON.parse(JSON.stringify(c.challengeDetailsForPoints || [])).map(r => { delete r.sportExpression; return r; }) };
     return {
       shortName: '<SET_ON_DEDICATED_SCREEN>',
       name: '<SET_ON_DEDICATED_SCREEN>',
@@ -613,15 +613,20 @@
   }
 
   function sportOptions(id) {
-    return E.SPORT_PRESETS.map(p => `<option value="${p.id}"${Number(id) === p.id ? ' selected' : ''}>${p.id} · ${esc(p.name)}</option>`).join('');
+    return E.SPORT_PRESETS.map(p => `<option value="${p.id}"${Number(id) === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   }
 
   function typeOptions(value) {
-    return ['TIME', 'DISTANCE', 'ELEVATION'].map(t => `<option value="${t}"${value === t ? ' selected' : ''}>${t}</option>`).join('');
+    const labels = { TIME: 'Time', DISTANCE: 'Distance', ELEVATION: 'Elevation gain' };
+    return ['TIME', 'DISTANCE', 'ELEVATION'].map(t => `<option value="${t}"${value === t ? ' selected' : ''}>${labels[t]}</option>`).join('');
   }
 
   function unitOf(type) {
     return type === 'TIME' ? 'seconds' : 'metres';
+  }
+
+  function unitLabel(type) {
+    return type === 'TIME' ? 'seconds' : type === 'DISTANCE' ? 'metres' : 'metres climbed';
   }
 
   function renderHeader() {
@@ -629,58 +634,57 @@
   }
 
   function renderRule(rule, i, isGoal) {
-    const expr = E.expressionForRule(rule) || '';
+    const metricUnit = unitOf(rule.challengeType);
+    const metricLabel = rule.challengeType === 'TIME' ? 'Time' : rule.challengeType === 'DISTANCE' ? 'Distance' : 'Elevation';
     const bonusRows = isGoal ? '' : `
       <div class="field full" style="margin-top:6px">
-        <label>bonusScores[] <span class="hint">single highest threshold hit wins (backend breaks after first match)</span></label>
+        <label>Bonus points <span class="hint">extra points when activity reaches a threshold. If multiple match, only the highest threshold counts.</span></label>
         ${(rule.bonusScores || []).map((b, j) => `
           <div class="bonus-row">
-            <span>metric (${unitOf(rule.challengeType)})</span>
+            <span>When ${metricLabel.toLowerCase()} reaches</span>
             <input type="number" step="any" data-rule="${i}" data-bonus="${j}" data-field="metric" value="${esc(b.metric)}">
-            <span>→ +</span>
+            <span>${metricUnit}, give +</span>
             <input type="number" step="any" data-rule="${i}" data-bonus="${j}" data-field="score" value="${esc(b.score)}">
-            <span>pts</span>
+            <span>points</span>
             <button class="mini danger" data-action="remove-bonus" data-rule="${i}" data-bonus="${j}">×</button>
           </div>`).join('') || '<div class="hint">No bonus thresholds</div>'}
-        <button class="mini" style="margin-top:5px" data-action="add-bonus" data-rule="${i}">+ Add bonus threshold</button>
+        <button class="mini" style="margin-top:5px" data-action="add-bonus" data-rule="${i}">+ Add bonus</button>
       </div>`;
 
     const milestoneFields = isGoal ? `
-      <div class="field"><label>targetScoreMetric <span class="hint">${unitOf(rule.challengeType)}, &gt; 0</span></label>
+      <div class="field"><label>Goal target <span class="hint">${metricUnit} total needed for 100%</span></label>
         <input type="number" step="any" data-goal-field="targetScoreMetric" value="${esc(rule.targetScoreMetric)}"></div>`
       : `
-      <div class="field"><label>targetScoreMetric <span class="hint">${unitOf(rule.challengeType)}</span></label>
+      <div class="field"><label>Milestone target <span class="hint">${metricUnit} total (optional)</span></label>
         <input type="number" step="any" data-rule="${i}" data-field="targetScoreMetric" value="${esc(rule.targetScoreMetric)}"></div>
-      <div class="field"><label>targetScore <span class="hint">milestone pts, outside cap</span></label>
+      <div class="field"><label>Milestone bonus points <span class="hint">extra points when target reached</span></label>
         <input type="number" step="any" data-rule="${i}" data-field="targetScore" value="${esc(rule.targetScore)}"></div>`;
 
     return `<div class="rule">
       <div class="rule-head">
-        <strong>${isGoal ? 'GOAL rule' : `Rule ${i + 1}`}</strong>
-        <span class="badge blue">${esc(E.SPORT_PRESETS.find(p => p.id === Number(rule.sportId))?.name || 'custom sport')}</span>
+        <strong>${isGoal ? 'Goal rule' : `Rule ${i + 1}`}</strong>
+        <span class="badge blue">${esc(E.SPORT_PRESETS.find(p => p.id === Number(rule.sportId))?.name || 'Custom sport')}</span>
         <span class="spacer"></span>
         ${isGoal ? '' : `
-          <button class="mini" data-action="duplicate-rule" data-rule="${i}" title="Duplicate rule for another sport or metric">⧉ Duplicate</button>
+          <button class="mini" data-action="duplicate-rule" data-rule="${i}" title="Duplicate rule">⧉ Duplicate</button>
           <button class="mini" data-action="move-rule-up" data-rule="${i}" title="Move up">↑</button>
           <button class="mini" data-action="move-rule-down" data-rule="${i}" title="Move down">↓</button>
           <button class="mini danger" data-action="remove-rule" data-rule="${i}" title="Remove rule">×</button>`}
       </div>
       <div class="grid four">
-        <div class="field"><label>sportId</label><select ${isGoal ? 'data-goal-field="sportId"' : `data-rule="${i}" data-field="sportId"`}>${sportOptions(rule.sportId)}</select></div>
-        <div class="field"><label>sportSequenceOrder</label><input type="number" step="1" ${isGoal ? 'data-goal-field="sportSequenceOrder"' : `data-rule="${i}" data-field="sportSequenceOrder"`} value="${esc(rule.sportSequenceOrder)}"></div>
-        <div class="field"><label>challengeType</label><select ${isGoal ? 'data-goal-field="challengeType"' : `data-rule="${i}" data-field="challengeType"`}>${typeOptions(rule.challengeType)}</select></div>
-        <div class="field full"><label>sport JSONPath expression <span class="hint">custom override, blank = preset</span></label>
-          <input type="text" ${isGoal ? 'data-goal-field="sportExpression"' : `data-rule="${i}" data-field="sportExpression"`} value="${esc(rule.sportExpression || '')}" placeholder="${esc(expr)}"></div>
+        <div class="field"><label>Sport</label><select ${isGoal ? 'data-goal-field="sportId"' : `data-rule="${i}" data-field="sportId"`}>${sportOptions(rule.sportId)}</select></div>
+        <div class="field"><label>Rule order <span class="hint">display order</span></label><input type="number" step="1" ${isGoal ? 'data-goal-field="sportSequenceOrder"' : `data-rule="${i}" data-field="sportSequenceOrder"`} value="${esc(rule.sportSequenceOrder)}"></div>
+        <div class="field"><label>What to measure</label><select ${isGoal ? 'data-goal-field="challengeType"' : `data-rule="${i}" data-field="challengeType"`}>${typeOptions(rule.challengeType)}</select></div>
       </div>
       <div class="grid four" style="margin-top:6px">
-        <div class="field"><label>minMetric <span class="hint">${unitOf(rule.challengeType)}</span></label>
+        <div class="field"><label>Minimum to count <span class="hint">at least this many ${metricUnit}</span></label>
           <input type="number" step="any" ${isGoal ? 'data-goal-field="minMetric"' : `data-rule="${i}" data-field="minMetric"`} value="${esc(rule.minMetric)}"></div>
-        <div class="field"><label>maxMetric <span class="hint">${unitOf(rule.challengeType)}</span></label>
+        <div class="field"><label>Count at most per day <span class="hint">${metricUnit}</span></label>
           <input type="number" step="any" ${isGoal ? 'data-goal-field="maxMetric"' : `data-rule="${i}" data-field="maxMetric"`} value="${esc(rule.maxMetric)}"></div>
         ${isGoal ? '' : `
-          <div class="field"><label>baseScoreMetric <span class="hint">divisor</span></label>
+          <div class="field"><label>Give points for every <span class="hint">this many ${metricUnit}</span></label>
             <input type="number" step="any" data-rule="${i}" data-field="baseScoreMetric" value="${esc(rule.baseScoreMetric)}"></div>
-          <div class="field"><label>baseScore <span class="hint">pts per unit</span></label>
+          <div class="field"><label>Points to give <span class="hint">for that amount</span></label>
             <input type="number" step="any" data-rule="${i}" data-field="baseScore" value="${esc(rule.baseScore)}"></div>`}
         ${milestoneFields}
       </div>
@@ -733,8 +737,8 @@
           <span class="badge blue">${c.scoreType}</span>
         </div>
         <div class="hint" style="margin-bottom:12px">${isGoal
-          ? 'GOAL uses only the first rule, sums the best eligible activity per day capped at maxMetric, and reports % of targetScoreMetric.'
-          : 'Per day: best activity per (sport × metric); base = min(raw, maxMetric) / baseScoreMetric × baseScore when raw ≥ minMetric; plus one highest bonus hit; sum across rules; then daily cap. Milestones (targetScore) are added outside the cap.'}</div>
+          ? 'Goal mode: we take the best activity each day (up to the daily max), add them up, and show progress toward the goal target.'
+          : 'Points mode: for each rule we take the best matching activity in a day, calculate points, add one highest bonus (if any), then add milestone bonus outside daily cap.'}</div>
         <div class="row space" style="margin-bottom:8px">
           <b style="font-size:13px">${isGoal ? 'GOAL rule' : `${(c.challengeDetailsForPoints || []).length} scoring rules`}</b>
           ${isGoal ? '' : '<button class="mini primary" data-action="add-rule">+ Add rule</button>'}
@@ -752,13 +756,11 @@
         <details class="card support" open>
           <summary><h2>Rules &amp; backend gotchas</h2></summary>
           <ul>
-            <li><b>✓</b> <code>POINT</code> and <code>GOAL</code> score types; multiple sport × metric rules (<code>TIME</code>, <code>DISTANCE</code>, <code>ELEVATION</code>).</li>
-            <li><b>✓</b> Sports filtered by JSONPath on Strava <code>sport_type</code> / <code>trainer</code>; map new <code>sportId</code> values via <code>POST /v1/sports</code>.</li>
-            <li><b>✓</b> <code>minMetric</code>, <code>maxMetric</code>, <code>baseScoreMetric</code>, <code>baseScore</code>, <code>bonusScores[]</code>, <code>targetScoreMetric</code>, <code>targetScore</code>.</li>
-            <li><b>⚠</b> Only the <b>highest</b> bonus threshold is awarded — additional bonus rows do not stack.</li>
-            <li><b>⚠</b> Below <code>minMetric</code> = 0 base points (a bonus threshold below minMetric can still fire).</li>
-            <li><b>⚠</b> Unique <code>(challenge_id, sport_id, challenge_type)</code> constraint in DB.</li>
-            <li><b>⚠</b> TIME in seconds, DISTANCE/ELEVATION in metres.</li>
+            <li><b>✓</b> Supports points challenges and goal challenges, with multiple rules (time / distance / elevation).</li>
+            <li><b>✓</b> Sport selected from known Strava activity types (ride/run/walk/swim etc.).</li>
+            <li><b>⚠</b> Bonus: only the <b>highest</b> bonus reached is given (bonuses don’t add up).</li>
+            <li><b>⚠</b> Below “Minimum to count” gives 0 base points.</li>
+            <li><b>⚠</b> Time is in seconds inside JSON; distance/elevation in metres (playground inputs handle minutes/km for you).</li>
           </ul>
         </details>`;
     }
