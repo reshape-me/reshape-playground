@@ -270,8 +270,6 @@
     </div>
   </div>
   <div class="tools">
-    <label class="hint" for="presetSelect">Start from</label>
-    <select id="presetSelect" style="width:auto;min-width:230px"></select>
     <div class="segmented" id="scoreTypeSwitch"></div>
     <button id="resetBtn" title="Restore selected preset">↺ Reset</button>
     <button id="themeToggle" title="Switch light / dark theme">☾ Dark</button>
@@ -750,14 +748,9 @@
   }
 
   function renderHeader() {
-    const presets = Object.entries(E.PRESETS).map(([k, v]) =>
-      `<option value="${k}"${state.preset === k ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
-    $('presetSelect').innerHTML = presets +
-      `<option value="blank-point"${state.preset === 'blank-point' ? ' selected' : ''}>Blank POINT challenge</option>` +
-      `<option value="blank-goal"${state.preset === 'blank-goal' ? ' selected' : ''}>Blank GOAL challenge</option>`;
     $('scoreTypeSwitch').innerHTML = ['POINT', 'GOAL'].map(t =>
       `<button data-score-type="${t}" class="${state.config.scoreType === t ? 'primary' : ''}">${t}</button>`).join('');
-    $('headerTitle').innerHTML = `<span class="live-dot"></span><strong>${esc(state.config.shortName || 'Untitled')}</strong> · ${esc(state.config.name || '')} · ${daysInWindow(state.config)} days`;
+    $('headerTitle').innerHTML = `<span class="live-dot"></span><strong>Rules playground</strong> · ${esc(state.config.scoreType)} · ${(state.config.challengeDetailsForPoints || (state.config.challengeDetailForGoal ? [1] : [])).length || 0} rule(s)`;
     $('themeToggle').innerHTML = state.theme === 'dark' ? '☀ Light' : '☾ Dark';
     if (document.body && document.body.classList) document.body.classList.toggle('dark', state.theme === 'dark');
   }
@@ -1304,15 +1297,6 @@
     renderResults();
   });
 
-  $('presetSelect').addEventListener('change', e => {
-    const key = e.target.value;
-    state.preset = key;
-    state.config = key.startsWith('blank-') ? blankConfig(key === 'blank-goal' ? 'GOAL' : 'POINT') : clone(E.PRESETS[key].config);
-    save();
-    renderHeader();
-    renderEditor();
-    renderResults();
-  });
 
   $('resetBtn').addEventListener('click', () => {
     const key = state.preset;
